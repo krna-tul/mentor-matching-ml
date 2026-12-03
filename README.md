@@ -2,7 +2,8 @@
 
 # 🎓 Mentor–Mentee Competency Matching
 
-### Comparing **Lexical** and **Semantic** Machine-Learning Methods for Matching Mentors' Teaching Competencies with Mentees' Development Needs in Higher Education
+### Comparing Machine Learning Methods for Matching Mentors’ Teaching Competencies With Mentees’ Professional Development Needs in Higher Education
+
 
 <br>
 
