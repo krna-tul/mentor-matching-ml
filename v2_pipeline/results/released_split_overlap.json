@@ -1,0 +1,30 @@
+{
+  "test_vs_manual_train": {
+    "n": 301,
+    "course_title": 187,
+    "matched_course_sentence": 112,
+    "skill_label": 236,
+    "title_or_sentence": 191
+  },
+  "test_vs_synthetic_train": {
+    "n": 301,
+    "course_title": 0,
+    "matched_course_sentence": 0,
+    "skill_label": 301,
+    "title_or_sentence": 0
+  },
+  "validation_vs_manual_train": {
+    "n": 102,
+    "course_title": 66,
+    "matched_course_sentence": 44,
+    "skill_label": 87,
+    "title_or_sentence": 67
+  },
+  "validation_vs_synthetic_train": {
+    "n": 102,
+    "course_title": 0,
+    "matched_course_sentence": 0,
+    "skill_label": 96,
+    "title_or_sentence": 0
+  }
+}
