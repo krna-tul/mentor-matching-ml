@@ -40,6 +40,7 @@ This repository is deliberately **transparent about its null results and caveats
 - [📊 Data](#-data)
 - [📁 Repository layout](#-repository-layout)
 - [🚀 Quickstart (version 2)](#-quickstart-version-2)
+- [🏫 Version 3: zero-shot check on AITU data](#-version-3-zero-shot-check-on-aitu-data)
 - [⚖️ Honesty & limitations](#️-honesty--limitations)
 - [🕰️ Version 1 vs Version 2](#️-version-1-vs-version-2)
 - [🔒 Ethics](#-ethics)
@@ -59,13 +60,14 @@ course text  ──┘
   (course title + matched sentence)
 ```
 
-A competency–course pair is **relevant** when the course genuinely teaches what the competency needs. Because no real mentor–mentee pairings exist in public data, annotated competency↔course pairs act as a **proxy**: nothing here was tested with live mentors, mentees, or at any university.
+A competency–course pair is **relevant** when the course genuinely teaches what the competency needs. Because no real mentor–mentee pairings exist in public data, annotated competency↔course pairs act as a **proxy**. Version 3 then applies the trained models, without retraining, to anonymized data from the 2026–2027 faculty mentoring program of Astana IT University (AITU); those data are **not** included in this repository.
 
-The repository ships **two versions**:
+The repository ships **three versions**:
 
 | | What it is | Where |
 |---|---|---|
-| 🟢 **Version 2** *(the one used in the paper)* | Clean Python scripts, a pre-registered protocol, corrected statistics, a BERT run, and leakage checks | [`v2_pipeline/`](v2_pipeline/) |
+| 🔵 **Version 3** *(Part 2 of the paper)* | Final UniSkill models applied zero-shot to AITU mentoring data; analysis protocol, code and aggregate results only | [`v3_aitu/`](v3_aitu/) |
+| 🟢 **Version 2** *(Part 1 of the paper)* | Clean Python scripts, an analysis protocol written before the results, corrected statistics, a BERT run, and leakage checks | [`v2_pipeline/`](v2_pipeline/) |
 | 🟡 **Version 1** *(kept for transparency)* | The earlier coursework notebooks and their results | [`v1_notebooks/`](v1_notebooks/) |
 
 ---
@@ -157,9 +159,18 @@ mentor-matching-ml/
 │   ├── step5_posthoc_bert_overlap.py        #   post-hoc leakage probe on random splits
 │   ├── step6_statistics.py                  #   corrected t-tests, CIs, Holm correction
 │   ├── step7_figures.py                     #   fig1.png, fig2.png
-│   ├── PROTOCOL.md                          #   pre-registered protocol + 2 amendments
+│   ├── PROTOCOL.md                          #   analysis protocol + 2 amendments
 │   ├── requirements.txt                     #   pinned dependencies
 │   └── results/                             #   all v2 outputs (csv, json, logs, figures)
+│
+├── 🔵 v3_aitu/                              # zero-shot check on AITU data (Part 2 of the paper)
+│   ├── PROTOCOL_AITU.md                     #   protocol: field mapping, filters, metrics
+│   ├── aitu_data.py                         #   loading, vocabulary mapping, hard filters
+│   ├── step1_train_final_models.py          #   final hybrid LR and BERT on UniSkill only
+│   ├── step2_score_aitu.py                  #   score all same-school pairs (never reads assignments)
+│   ├── step3_evaluate.py                    #   P@1, HR@3, MRR, bootstrap CIs, joint assignment
+│   ├── step4_figures.py                     #   overview figure
+│   └── results/                             #   aggregate metrics, BERT log, Fig. 1
 │
 ├── 🟡 v1_notebooks/                         # original coursework (superseded, kept for transparency)
 │   ├── 1_logistic_regression.ipynb
@@ -204,6 +215,33 @@ Then run the pipeline in order (from inside `v2_pipeline/`). Outputs land in `v2
 
 ---
 
+## 🏫 Version 3: zero-shot check on AITU data
+
+Only 11 real mentor–mentee pairs exist, too few for training. The final hybrid LR and BERT were trained on UniSkill only, frozen, and applied to the AITU forms through a fixed field mapping (see [`v3_aitu/PROTOCOL_AITU.md`](v3_aitu/PROTOCOL_AITU.md)). The department's assignments are read only by `step3_evaluate.py`, after all scores were saved.
+
+| Method | P@1 | HR@3 | MRR [95% CI] | Joint assign. |
+|:---|:-:|:-:|:-:|:-:|
+| Random | 0.149 | 0.448 | 0.381 [0.37, 0.39] | 0.155 |
+| Topic overlap | 0.091 | 0.455 | 0.345 [0.24, 0.49] | 0.234 |
+| TF-IDF, UniSkill vocab. | 0.091 | 0.455 | 0.350 [0.23, 0.51] | 0.273 |
+| MiniLM cosine | 0.182 | 0.455 | 0.409 [0.26, 0.60] | 0.091 |
+| Hybrid LR | 0.273 | 0.545 | 0.478 [0.29, 0.69] | 0.182 |
+| BERT | 0.182 | 0.727 | 0.465 [0.32, 0.64] | 0.273 |
+
+11 mentees, 6–7 candidates each after the filters. The intervals include the random value, so the evidence is weak; the results support using the models to **shortlist** candidates for a coordinator, not to make assignments.
+
+**Running it.** The AITU dataset is not public. With access to it, point `AITU_DATA` to the JSON file and run, from inside `v3_aitu/`:
+
+```bash
+python step1_train_final_models.py        # hybrid LR + BERT on UniSkill → models/ (not in the repo)
+AITU_DATA=/path/to/mentorship_dataset_en.json python step2_score_aitu.py
+AITU_DATA=/path/to/mentorship_dataset_en.json python step3_evaluate.py
+```
+
+Per-pair scores and per-mentee ranks are written to `results/` but are excluded from the repository by `.gitignore`; only the aggregate metrics are released.
+
+---
+
 ## ⚖️ Honesty & limitations
 
 This project treats **negative and ambiguous results as results**. In particular:
@@ -234,7 +272,9 @@ Version 2 **revised** three Version 1 conclusions:
 
 ## 🔒 Ethics
 
-Only **public data** were used. No personal data of faculty members were processed. The mentor profiles in the matching demo (`6_matching_demo.ipynb`) are illustrative and built entirely from course texts. The study is a methodological proxy — it was **not** evaluated with real mentors or mentees.
+Versions 1 and 2 use only **public data** (UniSkill). The mentor profiles in the matching demo (`6_matching_demo.ipynb`) are illustrative and built entirely from course texts.
+
+Version 3 uses data from the AITU faculty mentoring program, obtained through the program coordinator with the approval of university management. Names, e-mail addresses, messenger contacts and signatures were removed before the analysis, and participants are coded as `Mentor_XX` / `Mentee_XX`. The data, per-pair scores and per-mentee results are **not released**; this repository contains only code, the protocol and aggregate results. The approach was not deployed, and the department made its assignments without it.
 
 ---
 

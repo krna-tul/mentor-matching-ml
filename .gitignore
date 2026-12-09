@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# AITU mentoring data stays outside the repository
+mentorship_dataset*.json
+
+# trained models (large; rebuilt by v3_aitu/step1_train_final_models.py)
+v3_aitu/models/
+
+# per-pair and per-mentee AITU outputs are not released (only aggregate metrics are)
+v3_aitu/results/aitu_scores.csv
+v3_aitu/results/aitu_per_mentee_*.csv
+v3_aitu/results/aitu_filter_audit.csv
+v3_aitu/results/fig3_aitu_ranks.png
